@@ -1,9 +1,32 @@
-\documentclass[tikz,border=5pt]{standalone}
+\documentclass[a4paper,11pt]{article}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{tikz}
 \usetikzlibrary{automata,positioning,arrows.meta}
 
 \begin{document}
-\begin{tikzpicture}[>=Latex,shorten >=1pt]
 
+\title{Exercise 6.2: CTL Model Checking}
+\author{Kevin Bell and Michael Voskanyan}
+\date{}
+\maketitle
+
+\section*{Problem}
+Consider the following CTL formulae and the transition system below:
+
+\[
+\Phi_1 \;=\;\forall\,(a\;U\;b)\;\lor\;\exists\,\bigcirc\!\bigl(\forall\,\square\,b\bigr),
+\qquad
+\Phi_2 \;=\;\forall\,\square\;\forall\,(a\;U\;b),
+\]
+\[
+\Phi_3 \;=\;(a\wedge b)\;\to\;\exists\,\square\;\exists\,\bigcirc\;\forall\,(b\;W\;a),
+\qquad
+\Phi_4 \;=\;\forall\,\square\;\exists\,\Diamond\,\Phi_3.
+\]
+
+\bigskip
+\begin{center}
+\begin{tikzpicture}[>=Latex,shorten >=1pt]
   %— States —%
   \node[state,label=below:{$\emptyset$}]   (s0) at (0,0)   {$s_0$};
   \node[state,label=below:{$\{b\}$}]       (s4) at (4,0)   {$s_4$};
@@ -18,13 +41,85 @@
   %— Transitions —%
   \draw[->] (s0)     -- (s4);
   \draw[->] (s4) edge[loop right] (s4);
-
   \draw[->] (s0)     -- (s1);
   \draw[->] (s1)     -- (s2);
   \draw[->] (s2)     -- (s3);
-
   \draw[->] (s3) edge[loop left] (s3);
   \draw[->] (s3) to[bend left=20] (s0);
-
 \end{tikzpicture}
+\end{center}
+
+\bigskip
+We must compute for \(i=1,2,3\):
+\[
+\mathrm{Sat}(\Phi_i)\;=\;\{\,s\in S\mid s\models\Phi_i\},
+\]
+and then check whether \(I\subseteq \mathrm{Sat}(\Phi_i)\) (i.e.\ whether \(TS\models\Phi_i\)).
+
+\section*{Solution}
+
+\subsection*{\(\Phi_1 = \forall\,(a\,U\,b)\;\lor\;\exists\,\bigcirc(\forall\square\,b)\)}
+\paragraph{Checking \(s_0\).}
+\[
+s_0\models\Phi_1
+\;\Longleftrightarrow\;
+s_0\models\forall(a\,U\,b)\quad\lor\quad s_0\models\exists\bigcirc(\forall\square\,b).
+\]
+- \(s_0\not\models\forall(a\,U\,b)\) (no path from \(s_0\) immediately satisfies \(a\) or \(b\)).  
+- But there is a path \(\pi = s_0\,s_4\,s_4\,\dots\) with \(s_4\models\forall\square\,b\), so \(s_0\models\exists\bigcirc(\forall\square\,b)\).  
+Hence \(s_0\in\mathrm{Sat}(\Phi_1)\).  
+
+\paragraph{All states.}
+A similar argument shows every \(s_i\) either reaches a \(b\)-loop or satisfies \(\forall(a\,U\,b)\) along some path.  
+\[
+\mathrm{Sat}(\Phi_1)=\{s_0,s_1,s_2,s_3,s_4\},
+\]
+and since \(I=\{s_0,s_3\}\subseteq \mathrm{Sat}(\Phi_1)\), we conclude
+\[
+TS\models\Phi_1.
+\]
+
+\subsection*{\(\Phi_2 = \forall\,\square\;\forall\,(a\,U\,b)\)}
+\paragraph{Checking \(s_0\).}
+\[
+s_0\models\Phi_2
+\;\Longleftrightarrow\;
+\forall\pi\in\mathit{Paths}(s_0)\,\forall i\ge0:\;\pi(i)\models\forall(a\,U\,b).
+\]
+Take \(\pi = s_0\,s_4\,s_4\,\dots\). At index \(i=0\), \(\pi(0)=s_0\not\models\forall(a\,U\,b)\).  
+Thus \(s_0\notin\mathrm{Sat}(\Phi_2)\).
+
+\paragraph{Other states.}
+By the same reasoning, \(s_1,s_2,s_3\notin\mathrm{Sat}(\Phi_2)\). Only \(s_4\) trivially has all paths staying in the \(b\)-loop:
+\[
+\mathrm{Sat}(\Phi_2)=\{s_4\},
+\]
+and \(I\not\subseteq\mathrm{Sat}(\Phi_2)\), so
+\[
+TS\not\models\Phi_2.
+\]
+
+\subsection*{\(\Phi_3 = (a\wedge b)\;\to\;\exists\,\square\,\exists\,\bigcirc\,\forall\,(b\,W\,a)\)}
+\paragraph{Premise false.}
+In any state where \(a\wedge b\) is false, the implication holds vacuously. Thus
+\[
+\{s_0,s_1,s_3,s_4\}\subseteq \mathrm{Sat}(\Phi_3).
+\]
+
+\paragraph{Checking \(s_2\).}
+We need a path \(\pi\) from \(s_2\) such that
+\(\pi\models\square\,\exists\bigcirc\,\forall(b\,W\,a)\).  In particular at \(i=0\),
+\(\pi(0)=s_2\) must satisfy \(\exists\bigcirc\,\forall(b\,W\,a)\).  Any successor of
+\(s_2\) is \(s_3\), so we require \(s_3\models\forall(b\,W\,a)\).  But \(s_3\) has a
+successor \(s_0\) with \(L(s_0)=\emptyset\), which violates \(b\,W\,a\).  Hence
+\(s_2\notin\mathrm{Sat}(\Phi_3)\).
+
+\[
+\mathrm{Sat}(\Phi_3)=\{s_0,s_1,s_3,s_4\},
+\]
+and \(I=\{s_0,s_3\}\subseteq\mathrm{Sat}(\Phi_3)\) implies
+\[
+TS\models\Phi_3.
+\]
+
 \end{document}
