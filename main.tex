@@ -1,0 +1,30 @@
+\documentclass[tikz,border=5pt]{standalone}
+\usetikzlibrary{automata,positioning,arrows.meta}
+
+\begin{document}
+\begin{tikzpicture}[>=Latex,shorten >=1pt]
+
+  %— States —%
+  \node[state,label=below:{$\emptyset$}]   (s0) at (0,0)   {$s_0$};
+  \node[state,label=below:{$\{b\}$}]       (s4) at (4,0)   {$s_4$};
+  \node[state,label=below:{$\{a\}$}]       (s1) at (2,-2)  {$s_1$};
+  \node[state,label=below:{$\{a,b\}$}]     (s2) at (0,-2)  {$s_2$};
+  \node[state,label=below:{$\{b\}$}]       (s3) at (-2,-2) {$s_3$};
+
+  %— Initial‐state arrows —%
+  \draw[->] ( 0, 1) -- (s0.north);
+  \draw[->] (-2,-1) -- (s3.north);
+
+  %— Transitions —%
+  \draw[->] (s0)     -- (s4);
+  \draw[->] (s4) edge[loop right] (s4);
+
+  \draw[->] (s0)     -- (s1);
+  \draw[->] (s1)     -- (s2);
+  \draw[->] (s2)     -- (s3);
+
+  \draw[->] (s3) edge[loop left] (s3);
+  \draw[->] (s3) to[bend left=20] (s0);
+
+\end{tikzpicture}
+\end{document}
